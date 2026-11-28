@@ -8,6 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  try {
+    var t = localStorage.getItem('theme');
+    if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+</script>
 <style>
   :root {
     --bg: #eef1f4;
@@ -17,8 +23,9 @@
     --accent: #2447d6;
     --accent-ink: #ffffff;
   }
+  :root { color-scheme: light dark; }
   @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
       --bg: #101820;
       --ink: #e8edf2;
       --muted: #94a5b6;
@@ -26,6 +33,14 @@
       --accent: #7f9bff;
       --accent-ink: #101820;
     }
+  }
+  :root[data-theme="dark"] {
+    --bg: #101820;
+    --ink: #e8edf2;
+    --muted: #94a5b6;
+    --line: #263441;
+    --accent: #7f9bff;
+    --accent-ink: #101820;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
@@ -42,10 +57,23 @@
   .wrap { max-width: 860px; margin: 0 auto; padding: 0 1.5rem; }
 
   header.top { padding: 1.25rem 0; }
-  header.top .wrap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  header.top .wrap { display: flex; justify-content: space-between; align-items: center; gap: .5rem 1rem; flex-wrap: wrap; }
   .brand { font-family: "Bricolage Grotesque", sans-serif; font-weight: 700; text-decoration: none; }
   nav a { margin-left: 1.25rem; text-decoration: none; color: var(--muted); }
   nav a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+
+  .theme-toggle {
+    margin-left: 1.25rem;
+    padding: .3rem .9rem;
+    background: transparent;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font: inherit;
+    font-size: .9rem;
+    cursor: pointer;
+  }
+  .theme-toggle:hover { border-color: var(--accent); }
 
   .hero { padding: 6rem 0 5rem; }
   .hero h1 {
@@ -95,6 +123,7 @@
     .project { grid-template-columns: 1fr; }
     .project .tech { grid-row: auto; grid-column: 1; }
     nav a { margin-left: .9rem; }
+    .theme-toggle { margin-left: .9rem; }
   }
 
   .skills { display: flex; flex-wrap: wrap; gap: .6rem; padding: 0; margin: 0; list-style: none; }
@@ -117,6 +146,7 @@
       <a href="#projects">Projects</a>
       <a href="#skills">Skills</a>
       <a href="#contact">Contact</a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch colour theme">Dark mode</button>
     </nav>
   </div>
 </header>
@@ -190,6 +220,30 @@
   <div class="wrap">© <span id="yr"></span> Pranav. Built with plain HTML and CSS.</div>
 </footer>
 
-<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  (function () {
+    var root = document.documentElement;
+    var btn = document.getElementById('theme-toggle');
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function current() {
+      var set = root.getAttribute('data-theme');
+      return set || (mq.matches ? 'dark' : 'light');
+    }
+    function label() {
+      btn.textContent = current() === 'dark' ? 'Light mode' : 'Dark mode';
+    }
+    btn.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      label();
+    });
+    mq.addEventListener('change', label);
+    label();
+  })();
+</script>
 </body>
 </html>
